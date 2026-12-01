@@ -12,6 +12,12 @@ use Inertia\Inertia;
 class SatelliteController extends Controller
 {
     /**
+     * Main categories rendered as dedicated chips on the frontend.
+     * Everything else is aggregated into the OTHER chip.
+     */
+    private const MAIN_CATEGORIES = ['ISS', 'STARLINK', 'ONEWEB', 'NAVIGATION', 'TELESCOPE'];
+
+    /**
      * Show the globe tracker page with initial data
      */
     public function index(Request $request)
@@ -41,6 +47,44 @@ class SatelliteController extends Controller
      */
     public function api(Request $request)
     {
+        $search = trim((string) $request->query('search', ''));
+
+        // Free-text search bypasses the category cache: results are not cached
+        // to avoid polluting category keys with arbitrary query strings.
+        if ($search !== '') {
+            $query = Satellite::select(
+                'id',
+                'name',
+                'catalog_number',
+                'tle1',
+                'tle2',
+                'category',
+                'country',
+                'country_name',
+                'launch_date',
+                'launch_site',
+                'purpose',
+                'object_type',
+                'decay_date',
+                'rcs_size'
+            );
+
+            $driver = $query->getConnection()->getDriverName();
+            $op = $driver === 'pgsql' ? 'ilike' : 'like';
+            $pattern = '%' . $search . '%';
+
+            $satellites = $query
+                ->where(function ($q) use ($op, $pattern) {
+                    $q->where('name', $op, $pattern)
+                        ->orWhere('catalog_number', $op, $pattern);
+                })
+                ->orderBy('name')
+                ->limit(25)
+                ->get();
+
+            return response()->json($satellites);
+        }
+
         $category = SatelliteCache::normalizeCategory($request->query('category', 'ALL'));
 
         $satellites = Cache::remember(SatelliteCache::apiKey($category), 3600, function () use ($category) {
@@ -60,9 +104,17 @@ class SatelliteController extends Controller
                 'decay_date',
                 'rcs_size'
             )->orderBy('id');
-            if ($category !== 'ALL') {
+
+            if ($category === 'OTHER') {
+                // OTHER chip aggregates every category without a dedicated chip
+                $query->where(function ($q) {
+                    $q->whereNotIn('category', self::MAIN_CATEGORIES)
+                        ->orWhereNull('category');
+                });
+            } elseif ($category !== 'ALL') {
                 $query->where('category', $category);
             }
+
             return $query->get();
         });
 

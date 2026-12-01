@@ -43,8 +43,9 @@ CelesTrak, поиск и слежение за спутником, фильтр 
 - **Composer 2**.
 - **PostgreSQL 14+** (проверено на 18.6) и **PostGIS 3.x** (проверено на 3.6.2).
 - **Node.js 20+** и npm. Нужен не только для сборки фронта: PHP вызывает
-  `node scripts/satellite_position.cjs` для точного SGP4. Без Node приложение
-  откатывается на упрощённый PHP-расчёт (в лог пишется warning, точность ниже).
+  `node scripts/satellite_position.cjs` для точного SGP4. Без Node позиции не
+  рассчитываются: `SatellitePositionCalculator` пишет ошибку в лог и возвращает `null`
+  (см. «Известные ограничения»).
 - `pdo_sqlite` — только чтобы гонять тесты (см. раздел «Тесты»).
 
 ## Установка
@@ -189,9 +190,8 @@ php artisan telegram:poll     # только если настроен TELEGRAM_
 4. Создайте правило в `/alert-rules`: спутник, широта/долгота, радиус. Проверка идёт
    раз в минуту, повторное уведомление по правилу — не чаще раза в 4 часа.
 
-`telegram:poll` снимает webhook, поэтому не запускайте его одновременно с webhook-режимом
-(`php artisan telegram:webhook`). Для production допустимы оба варианта, но webhook
-требует публичный HTTPS-адрес.
+`telegram:poll` при старте снимает возможный старый webhook, поэтому бот работает только
+в long-poll режиме.
 
 ## Production
 
