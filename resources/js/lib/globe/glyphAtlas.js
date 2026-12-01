@@ -109,6 +109,11 @@ export function createGlyphAtlasTexture() {
   }
 
   const texture = new THREE.CanvasTexture(canvas);
+  // flipY=false: uv.y=0 соответствует верхней строке canvas (ряд 0, обычный глиф),
+  // uv.y=1 — нижней (ряд 1, инвертированный). Это совпадает с gl_PointCoord.y,
+  // где 0 = верх спрайта, 1 = низ, поэтому формула (row + gl_PointCoord.y)
+  // выбирает правильный ряд и не переворачивает буквы вверх ногами.
+  texture.flipY = false;
   texture.minFilter = THREE.LinearFilter;
   texture.magFilter = THREE.NearestFilter;
   texture.generateMipmaps = true;

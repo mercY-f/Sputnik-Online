@@ -1,5 +1,6 @@
 <template>
   <div class="relative flex h-screen flex-col overflow-hidden bg-paper text-ink">
+    <Head title="Earth Orbit Live" />
     <TopBar
       :utc-time="utcTime"
       :tle-status="page.props.tleStatus"
@@ -142,7 +143,7 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, Head, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import { TopBar, CategoryChips, SatelliteCard, CatalogDrawer } from '@/components/mission';
 import LayerToggles from '@/components/mission/LayerToggles.vue';
@@ -186,6 +187,26 @@ const isMobile       = ref(initialMobile);
 const sidebarOpen    = ref(!initialMobile);
 const activeFilter   = ref(filtersStore.activeFilter);
 const satPositions   = ref([]);
+
+/**
+ * NORAD ID из deep-link: ?sat= / ?satellite= или числовой #<norad>.
+ * Сцена может отдать позиции ещё до того, как нужный аппарат попадёт в выборку
+ * (например, из localStorage восстановлен фильтр другой группировки), поэтому
+ * target живёт до первого успешного фокуса.
+ */
+function readPendingCatalogNumber() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const raw = (params.get('sat') || params.get('satellite') || '').trim();
+    if (raw) return raw;
+    const hash = String(window.location.hash || '').replace(/^#/, '').trim();
+    if (/^\d+$/.test(hash)) return hash;
+  } catch {}
+  return null;
+}
+
+const pendingCatalogNumber = ref(readPendingCatalogNumber());
 const focusTarget    = ref(null);
 const selectedSatellite = ref(null);
 const availableCategories = ref(['ALL']);
@@ -253,6 +274,29 @@ watch(satPositions, (newSats) => {
   if (Array.isArray(newSats) && newSats.length > 0) {
     catalogStore.hydrate(newSats);
   }
+
+  const target = pendingCatalogNumber.value;
+  if (!target || !Array.isArray(newSats) || newSats.length === 0) return;
+
+  const found = newSats.find(
+    (sat) => String(sat?.catalogNumber ?? sat?.catalog_number) === String(target)
+  );
+  if (found) {
+    pendingCatalogNumber.value = null;
+    focusByCatalogNumber(target);
+    return;
+  }
+
+  if (filtersStore.activeFilter !== 'ALL') {
+    // Сцена отдала только выбранную группировку (фильтр восстановлен из
+    // localStorage) — один раз переключаемся на ALL, чтобы догрузить каталог;
+    // на следующем приходе satPositions target либо найдётся, либо сбросится.
+    applyFilter('ALL');
+    return;
+  }
+
+  // Аппарата нет во всём каталоге — deep-link невалиден, не держим фокус.
+  pendingCatalogNumber.value = null;
 }, { immediate: true });
 
 const filteredSatellites = computed(() => {
@@ -326,6 +370,14 @@ let mobileMq = null;
 
 function onViewportChange(event) {
   isMobile.value = event.matches;
+  // Переход в мобильный режим: каталог-шторка занимает нижние 70vh и перекрывает
+  // карточку аппарата, поэтому закрываем его и снимаем класс с body.
+  if (event.matches) {
+    sidebarOpen.value = false;
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('catalog-open');
+    }
+  }
 }
 
 onMounted(async () => {

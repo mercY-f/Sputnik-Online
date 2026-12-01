@@ -36,7 +36,7 @@
           :class="{ active: showOrbit }"
           title="Показать орбиту"
           :aria-pressed="showOrbit ? 'true' : 'false'"
-          @click="showOrbit = !showOrbit"
+          @click="toggleOrbit"
         >ОРБИТА</button>
         <button
           type="button"
@@ -44,7 +44,7 @@
           :class="{ active: showTrack }"
           title="Показать след"
           :aria-pressed="showTrack ? 'true' : 'false'"
-          @click="showTrack = !showTrack"
+          @click="toggleTrack"
         >СЛЕД</button>
         <button
           type="button"
@@ -195,6 +195,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, reactive } from 'vue';
 import { useSelectionStore } from '@/stores/useSelectionStore';
+import { useLayersStore } from '@/stores/useLayersStore';
 import { CATEGORY_META } from '@/lib/categoryMeta';
 import { computeOrbitParameters } from '@/lib/orbit';
 import { orbitGlossary } from '@/data/orbitGlossary';
@@ -216,10 +217,33 @@ const props = defineProps({
 defineEmits(['close', 'toggle-favorite']);
 
 const selectionStore = useSelectionStore();
+const layersStore = useLayersStore();
 
-// Состояние кнопок карточки
-const showOrbit = ref(true);
-const showTrack = ref(true);
+// Кнопки ОРБИТА / СЛЕД читают состояние из общего стора слоёв: то же состояние
+// использует 3D-сцена при синхронизации видимости линий.
+const showOrbit = computed(() => layersStore.orbits && layersStore.selectedOrbit);
+const showTrack = computed(() => layersStore.orbits && layersStore.selectedTrack);
+
+function toggleOrbit() {
+  if (!layersStore.orbits) {
+    // Мастер-слой выключен: клик должен дать видимый результат — поднимаем
+    // ORBITS и показываем только орбиту, гася след.
+    layersStore.setSelectedTrack(false);
+    layersStore.setSelectedOrbit(true);
+    return;
+  }
+  layersStore.setSelectedOrbit(!layersStore.selectedOrbit);
+}
+
+function toggleTrack() {
+  if (!layersStore.orbits) {
+    layersStore.setSelectedOrbit(false);
+    layersStore.setSelectedTrack(true);
+    return;
+  }
+  layersStore.setSelectedTrack(!layersStore.selectedTrack);
+}
+
 const shareCopied = ref(false);
 
 // Раскрывающиеся подсказки параметров
@@ -511,20 +535,43 @@ const CITY_COORDS = {
   'НЬЮ-ЙОРК': { lat: 40.71, lng: -74.01 },
 };
 
+/**
+ * Парсит строку вида «55.75, 37.62» / «55.75°; 37.62°» / «-33.9 151.2».
+ * Возвращает null, если строка не является парой валидных координат.
+ *
+ * @param {string} str
+ * @returns {{lat: number, lng: number}|null}
+ */
+function parseLatLng(str) {
+  const cleaned = String(str || '').replace(/[°º]/g, ' ');
+  const parts = cleaned.split(/[,;\s]+/).filter(Boolean);
+  if (parts.length !== 2) return null;
+
+  const numeric = /^[+-]?\d+(?:\.\d+)?$/;
+  if (!numeric.test(parts[0]) || !numeric.test(parts[1])) return null;
+
+  const lat = Number(parts[0]);
+  const lng = Number(parts[1]);
+
+  if (!(lat >= -90 && lat <= 90) || !(lng >= -180 && lng <= 180)) return null;
+
+  return { lat, lng };
+}
+
+/**
+ * Преобразует ввод пользователя в координаты наблюдателя.
+ * Справочник городов → прямой парсинг «lat, lon». Никаких хэш-догадок:
+ * для неизвестного названия возвращаем null и честно сообщаем об ошибке.
+ *
+ * @param {string} name
+ * @returns {{lat: number, lng: number}|null}
+ */
 function resolveCoords(name) {
   const norm = (name || '').trim().toUpperCase();
   if (CITY_COORDS[norm]) {
     return CITY_COORDS[norm];
   }
-  // Хэш-фоллбек для произвольного города
-  let h = 0;
-  for (let i = 0; i < norm.length; i++) {
-    h = ((h << 5) - h) + norm.charCodeAt(i);
-    h |= 0;
-  }
-  const lat = ((Math.abs(h) % 1100) / 10) - 45;
-  const lng = ((Math.abs(h >> 3) % 3600) / 10) - 180;
-  return { lat, lng };
+  return parseLatLng(name);
 }
 
 async function fetchPasses() {
@@ -539,6 +586,13 @@ async function fetchPasses() {
 
   try {
     const coords = resolveCoords(cityInput.value);
+    if (!coords) {
+      passes.value = [];
+      passesError.value = 'Город не найден в справочнике';
+      passesLoading.value = false;
+      return;
+    }
+
     observerCoords.value = coords;
 
     const from = new Date();

@@ -59,6 +59,12 @@ export const useLayersStore = defineStore('layers', () => {
   /** @type {import('vue').Ref<boolean>} Линия терминатора день/ночь */
   const terminator = ref(initial.terminator);
 
+  /** @type {import('vue').Ref<boolean>} Орбита выбранного аппарата (кнопка ОРБИТА) */
+  const selectedOrbit = ref(true);
+
+  /** @type {import('vue').Ref<boolean>} Наземный след выбранного аппарата (кнопка СЛЕД) */
+  const selectedTrack = ref(true);
+
   /**
    * Сохраняет текущее состояние всех слоёв в localStorage.
    */
@@ -87,6 +93,12 @@ export const useLayersStore = defineStore('layers', () => {
       grid.value = !grid.value;
     } else if (layer === 'orbits') {
       orbits.value = !orbits.value;
+      // Включение мастер-слоя возвращает и под-слои, если оба были выключены —
+      // иначе ОРБИТА/СЛЕД остаются «мёртвыми» при включённом ORBITS.
+      if (orbits.value && !selectedOrbit.value && !selectedTrack.value) {
+        selectedOrbit.value = true;
+        selectedTrack.value = true;
+      }
     } else if (layer === 'atmosphere') {
       atmosphere.value = !atmosphere.value;
     } else if (layer === 'labels') {
@@ -100,13 +112,45 @@ export const useLayersStore = defineStore('layers', () => {
     persist();
   }
 
+  /**
+   * Включает/выключает орбиту выбранного аппарата.
+   * Включение поднимает мастер-слой ORBITS, иначе линия не отрисуется.
+   *
+   * @param {boolean} val
+   */
+  function setSelectedOrbit(val) {
+    selectedOrbit.value = !!val;
+    if (selectedOrbit.value && !orbits.value) {
+      orbits.value = true;
+      persist();
+    }
+  }
+
+  /**
+   * Включает/выключает наземный след выбранного аппарата.
+   * Включение поднимает мастер-слой ORBITS, иначе линия не отрисуется.
+   *
+   * @param {boolean} val
+   */
+  function setSelectedTrack(val) {
+    selectedTrack.value = !!val;
+    if (selectedTrack.value && !orbits.value) {
+      orbits.value = true;
+      persist();
+    }
+  }
+
   return {
     grid,
     orbits,
     atmosphere,
     labels,
     terminator,
+    selectedOrbit,
+    selectedTrack,
     toggle,
+    setSelectedOrbit,
+    setSelectedTrack,
   };
 });
 
