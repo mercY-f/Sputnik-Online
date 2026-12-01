@@ -31,11 +31,11 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Edit Satellite" />
+    <Head title="Редактирование спутника" />
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-ink leading-tight">Edit Satellite: {{ satellite.name }}</h2>
+            <h2 class="font-semibold text-xl text-ink leading-tight">Редактирование спутника: {{ satellite.name }}</h2>
         </template>
 
         <div class="py-12">
@@ -43,9 +43,9 @@ const submit = () => {
                 <div class="p-4 sm:p-8 border border-ink bg-paper text-ink shadow-hard">
                     <section class="max-w-xl">
                         <header>
-                            <h2 class="text-lg font-medium text-ink">Satellite Information</h2>
+                            <h2 class="text-lg font-medium text-ink">Информация о спутнике</h2>
                             <p class="mt-1 text-sm text-ink-muted">
-                                Update the satellite's core details and orbital parameters (TLE).
+                                Обновите основные данные и орбитальные параметры (TLE).
                             </p>
                         </header>
 
@@ -53,7 +53,7 @@ const submit = () => {
                             
                             <!-- Name -->
                             <div>
-                                <InputLabel for="name" value="Name" />
+                                <InputLabel for="name" value="Название" />
                                 <TextInput
                                     id="name"
                                     type="text"
@@ -67,7 +67,7 @@ const submit = () => {
                             
                             <!-- Catalog Number (NORAD) -->
                             <div>
-                                <InputLabel for="catalog_number" value="Catalog Number (NORAD ID)" />
+                                <InputLabel for="catalog_number" value="Каталожный номер (NORAD ID)" />
                                 <TextInput
                                     id="catalog_number"
                                     type="number"
@@ -80,14 +80,14 @@ const submit = () => {
 
                             <!-- Category -->
                             <div>
-                                <InputLabel for="category" value="Category" />
+                                <InputLabel for="category" value="Категория" />
                                 <select
                                     id="category"
                                     v-model="form.category"
                                     class="mt-1 block w-full border-ink bg-paper text-ink focus:border-ink focus:ring-ink"
                                     required
                                 >
-                                    <option value="" disabled>Select a category</option>
+                                    <option value="" disabled>Выберите категорию</option>
                                     <option v-for="category in categories" :key="category.name" :value="category.name">
                                         {{ category.name }}
                                     </option>
@@ -97,7 +97,7 @@ const submit = () => {
                             
                             <!-- TLE Line 1 -->
                             <div>
-                                <InputLabel for="tle1" value="TLE Line 1" />
+                                <InputLabel for="tle1" value="Строка TLE 1" />
                                 <TextInput
                                     id="tle1"
                                     type="text"
@@ -110,7 +110,7 @@ const submit = () => {
 
                             <!-- TLE Line 2 -->
                             <div>
-                                <InputLabel for="tle2" value="TLE Line 2" />
+                                <InputLabel for="tle2" value="Строка TLE 2" />
                                 <TextInput
                                     id="tle2"
                                     type="text"
@@ -122,13 +122,13 @@ const submit = () => {
                             </div>
 
                             <div class="flex items-center gap-4">
-                                <PrimaryButton :disabled="form.processing">Save Changes</PrimaryButton>
+                                <PrimaryButton :disabled="form.processing">Сохранить</PrimaryButton>
                                 
                                 <Link 
                                     :href="route('admin.satellites.index')" 
                                     class="inline-flex items-center border border-ink bg-paper px-4 py-2 font-mono font-semibold text-xs text-ink uppercase tracking-widest hover:bg-surface focus:outline-none transition ease-in-out duration-150"
                                 >
-                                    Cancel
+                                    Отмена
                                 </Link>
 
                                 <Transition
@@ -137,7 +137,7 @@ const submit = () => {
                                     leave-active-class="transition ease-in-out"
                                     leave-to-class="opacity-0"
                                 >
-                                    <p v-if="form.recentlySuccessful" class="text-sm text-ink-muted">Saved.</p>
+                                    <p v-if="form.recentlySuccessful" class="text-sm text-ink-muted">Сохранено.</p>
                                 </Transition>
                             </div>
                         </form>

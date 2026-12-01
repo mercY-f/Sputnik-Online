@@ -6,11 +6,8 @@
 
         <title inertia>{{ config('app.name', 'Earth Orbit Live') }}</title>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
         <!-- PWA Meta Tags -->
+        <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="manifest" href="/build/manifest.webmanifest">
         <meta name="theme-color" content="#F4F1EA">
         <link rel="apple-touch-icon" href="/pwa-192x192.png">

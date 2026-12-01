@@ -26,11 +26,11 @@ const form = useForm({
     <section>
         <header>
             <h2 class="text-lg font-medium text-ink">
-                Profile Information
+                Информация профиля
             </h2>
 
             <p class="mt-1 text-sm text-ink-muted">
-                Update your account's profile information and email address.
+                Обновите данные профиля и адрес электронной почты.
             </p>
         </header>
 
@@ -39,7 +39,7 @@ const form = useForm({
             class="mt-6 space-y-6"
         >
             <div>
-                <InputLabel for="name" value="Name" />
+                <InputLabel for="name" value="Имя" />
 
                 <TextInput
                     id="name"
@@ -55,7 +55,7 @@ const form = useForm({
             </div>
 
             <div>
-                <InputLabel for="email" value="Email" />
+                <InputLabel for="email" value="Эл. почта" />
 
                 <TextInput
                     id="email"
@@ -71,14 +71,14 @@ const form = useForm({
 
             <div v-if="mustVerifyEmail && user.email_verified_at === null">
                 <p class="mt-2 text-sm text-ink">
-                    Your email address is unverified.
+                    Ваш адрес электронной почты не подтверждён.
                     <Link
                         :href="route('verification.send')"
                         method="post"
                         as="button"
                         class="text-sm text-ink-muted underline hover:text-ink focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2"
                     >
-                        Click here to re-send the verification email.
+                        Нажмите здесь, чтобы отправить письмо для подтверждения повторно.
                     </Link>
                 </p>
 
@@ -86,12 +86,12 @@ const form = useForm({
                     v-show="status === 'verification-link-sent'"
                     class="mt-2 text-sm font-medium text-ink"
                 >
-                    A new verification link has been sent to your email address.
+                    Новое письмо со ссылкой для подтверждения отправлено на ваш адрес.
                 </div>
             </div>
 
             <div class="flex items-center gap-4">
-                <PrimaryButton :disabled="form.processing">Save</PrimaryButton>
+                <PrimaryButton :disabled="form.processing">Сохранить</PrimaryButton>
 
                 <Transition
                     enter-active-class="transition ease-in-out"
@@ -103,7 +103,7 @@ const form = useForm({
                         v-if="form.recentlySuccessful"
                         class="text-sm text-ink-muted"
                     >
-                        Saved.
+                        Сохранено.
                     </p>
                 </Transition>
             </div>

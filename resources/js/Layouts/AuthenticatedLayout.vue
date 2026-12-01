@@ -27,7 +27,7 @@ const showingNavigationDropdown = ref(false);
                     <span
                         class="hidden border border-ink px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.15em] text-ink-muted xl:inline"
                     >
-                        MISSION CONTROL
+                        ЦУП
                     </span>
                 </Link>
 
@@ -44,7 +44,7 @@ const showingNavigationDropdown = ref(false);
                                 : 'border-transparent text-ink-muted hover:border-ink hover:bg-surface hover:text-ink'
                         "
                     >
-                        🌍 Глобус
+                        Глобус
                     </Link>
                     <Link
                         :href="route('dashboard')"
@@ -55,7 +55,7 @@ const showingNavigationDropdown = ref(false);
                                 : 'border-transparent text-ink-muted hover:border-ink hover:bg-surface hover:text-ink'
                         "
                     >
-                        Dashboard
+                        Сводка
                     </Link>
                     <Link
                         :href="route('alert-rules.index')"
@@ -66,7 +66,7 @@ const showingNavigationDropdown = ref(false);
                                 : 'border-transparent text-ink-muted hover:border-ink hover:bg-surface hover:text-ink'
                         "
                     >
-                        My Alerts
+                        Уведомления
                     </Link>
                     <Link
                         v-if="$page.props.auth?.user?.role?.name === 'admin'"
@@ -78,7 +78,7 @@ const showingNavigationDropdown = ref(false);
                                 : 'border-transparent text-ink-muted hover:border-ink hover:bg-surface hover:text-ink'
                         "
                     >
-                        Manage Satellites
+                        Спутники
                     </Link>
                 </nav>
             </div>
@@ -125,10 +125,10 @@ const showingNavigationDropdown = ref(false);
                             {{ $page.props.auth?.user?.name }}
                         </div>
                         <DropdownLink :href="route('profile.edit')">
-                            Profile
+                            Профиль
                         </DropdownLink>
                         <DropdownLink :href="route('logout')" method="post" as="button">
-                            Log Out
+                            Выйти
                         </DropdownLink>
                     </template>
                 </Dropdown>
@@ -162,7 +162,7 @@ const showingNavigationDropdown = ref(false);
                             : 'border-transparent text-ink-muted hover:border-ink hover:bg-surface hover:text-ink'
                     "
                 >
-                    🌍 Глобус
+                    Глобус
                 </Link>
                 <Link
                     :href="route('dashboard')"
@@ -173,7 +173,7 @@ const showingNavigationDropdown = ref(false);
                             : 'border-transparent text-ink-muted hover:border-ink hover:bg-surface hover:text-ink'
                     "
                 >
-                    Dashboard
+                    Сводка
                 </Link>
                 <Link
                     :href="route('alert-rules.index')"
@@ -184,7 +184,7 @@ const showingNavigationDropdown = ref(false);
                             : 'border-transparent text-ink-muted hover:border-ink hover:bg-surface hover:text-ink'
                     "
                 >
-                    My Alerts
+                    Уведомления
                 </Link>
                 <Link
                     v-if="$page.props.auth?.user?.role?.name === 'admin'"
@@ -196,14 +196,14 @@ const showingNavigationDropdown = ref(false);
                             : 'border-transparent text-ink-muted hover:border-ink hover:bg-surface hover:text-ink'
                     "
                 >
-                    Manage Satellites
+                    Спутники
                 </Link>
                 <div class="my-2 border-t border-ink pt-2">
                     <Link
                         :href="route('profile.edit')"
                         class="block border border-transparent px-3 py-2 text-ink-muted transition-colors hover:border-ink hover:bg-surface hover:text-ink"
                     >
-                        Profile ({{ $page.props.auth?.user?.name }})
+                        Профиль ({{ $page.props.auth?.user?.name }})
                     </Link>
                     <Link
                         :href="route('logout')"
@@ -211,7 +211,7 @@ const showingNavigationDropdown = ref(false);
                         as="button"
                         class="block w-full border border-ink px-3 py-2 text-left text-ink transition-colors hover:bg-ink hover:text-paper"
                     >
-                        Log Out
+                        Выйти
                     </Link>
                 </div>
             </div>

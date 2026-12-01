@@ -42,7 +42,7 @@ const disconnectTelegram = () => {
             <!-- Already connected -->
             <div v-if="user.telegram_id" class="flex items-center gap-4">
                 <p class="text-sm text-ink font-medium">
-                    ✅ Ваш Telegram аккаунт успешно подключен!
+                    Ваш Telegram аккаунт успешно подключен.
                 </p>
                 <DangerButton :class="{ 'opacity-25': disconnectForm.processing }" :disabled="disconnectForm.processing" @click="disconnectTelegram">
                     Отключить Telegram
