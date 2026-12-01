@@ -8,11 +8,11 @@ import { Link } from '@inertiajs/vue3';
         <div class="guest-inner">
             <!-- Logo & Title -->
             <div class="guest-logo-wrap">
-                <Link href="/" class="guest-logo-link" aria-label="OrbitTrack — на главную">
+                <Link href="/" class="guest-logo-link" aria-label="Earth Orbit Live — на главную">
                     <ApplicationLogo class="guest-logo" />
                 </Link>
-                <h1 class="guest-title">Orbit<span>Track</span></h1>
-                <p class="guest-subtitle">Satellite Tracking System</p>
+                <h1 class="guest-title">Earth Orbit Live</h1>
+                <p class="guest-subtitle">Система отслеживания спутников</p>
             </div>
 
             <!-- Form Card -->

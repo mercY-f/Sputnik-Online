@@ -31,9 +31,6 @@ jobs:
       - name: Install Frontend Dependencies
         run: npm ci
 
-      - name: Build Frontend Assets
-        run: npm run build
-
       - name: Install Composer Dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
@@ -41,6 +38,12 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
+
+      - name: Build Frontend Assets
+        run: npm run build
+
+      - name: Run JS Tests
+        run: node --test tests/js/*.test.mjs
 
       - name: Run Tests
         run: php artisan test

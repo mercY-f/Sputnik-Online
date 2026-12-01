@@ -4,6 +4,7 @@ namespace App\Console\Commands\Telegram;
 
 use Telegram\Bot\Commands\Command;
 use App\Models\Satellite;
+use Illuminate\Support\Facades\DB;
 
 class SearchCommand extends Command
 {
@@ -39,8 +40,9 @@ class SearchCommand extends Command
             if (is_numeric($query)) {
                 $satellites = Satellite::where('catalog_number', $query)->get();
             } else {
-                // Search by name (partial match)
-                $satellites = Satellite::where('name', 'like', "%{$query}%")->limit(5)->get();
+                // Search by name (partial match, case-insensitive)
+                $op = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                $satellites = Satellite::where('name', $op, "%{$query}%")->limit(5)->get();
             }
 
             if ($satellites->isEmpty()) {

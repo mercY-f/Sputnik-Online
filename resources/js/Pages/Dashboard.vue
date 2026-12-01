@@ -4,14 +4,14 @@ import { Head } from '@inertiajs/vue3';
 </script>
 
 <template>
-    <Head title="Dashboard" />
+    <Head title="Сводка" />
 
     <AuthenticatedLayout>
         <template #header>
             <h2
                 class="text-xl font-semibold leading-tight text-ink"
             >
-                Dashboard
+                Сводка
             </h2>
         </template>
 
@@ -21,7 +21,7 @@ import { Head } from '@inertiajs/vue3';
                     class="overflow-hidden border border-ink bg-paper text-ink shadow-hard"
                 >
                     <div class="p-6 text-ink">
-                        You're logged in!
+                        Вы вошли в систему.
                     </div>
                 </div>
             </div>

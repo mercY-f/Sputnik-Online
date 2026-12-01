@@ -379,7 +379,6 @@ export function useGlobeScene(options = {}) {
     pickGesture  = null;
     hoveredSatId = null;
     hoverSat.value = null;
-    pickGlobeSphere = null;
   }
 
 
@@ -413,12 +412,13 @@ export function useGlobeScene(options = {}) {
   let orbitFocusedId    = null;
   let orbitRegistered   = false; // таймер перестроения зарегистрирован в disposer
 
-  // Видимость линий следует за слоем ORBITS (useLayersStore.orbits): выключенный
-  // слой прячет и орбиту, и наземный след, пока его не включат обратно.
+  // Видимость линий следует за двумя флагами: мастер-слоем ORBITS и
+  // под-переключателями ОРБИТА / СЛЕД в карточке аппарата. Мастер-слой гасит
+  // обе линии целиком; внутри него каждая линия подчиняется своему флагу.
   function syncOrbitVisibility() {
-    const enabled = !!layersStore.orbits;
-    if (orbitLine) orbitLine.visible = enabled;
-    if (groundTrackLine) groundTrackLine.visible = enabled;
+    const master = !!layersStore.orbits;
+    if (orbitLine) orbitLine.visible = master && !!layersStore.selectedOrbit;
+    if (groundTrackLine) groundTrackLine.visible = master && !!layersStore.selectedTrack;
   }
 
   function createOrbitLine(points, dashSize, gapSize, opacity) {
@@ -935,7 +935,12 @@ export function useGlobeScene(options = {}) {
     // LABELS проверяется покадрово в updateSceneOverlay (нужен кадр с текущими
     // экранными координатами), поэтому отдельный watch здесь не обязателен.
     const unwatchLayers = watch(
-      () => [layersStore.grid, layersStore.orbits],
+      () => [
+        layersStore.grid,
+        layersStore.orbits,
+        layersStore.selectedOrbit,
+        layersStore.selectedTrack,
+      ],
       ([grid]) => {
         if (gridLayer) gridLayer.setEnabled(grid);
         syncOrbitVisibility();

@@ -23,20 +23,20 @@ const verificationLinkSent = computed(
 
 <template>
     <GuestLayout>
-        <Head title="Email Verification" />
+        <Head title="Подтверждение почты" />
 
         <div class="mb-4 text-sm text-ink-muted">
-            Thanks for signing up! Before getting started, could you verify your
-            email address by clicking on the link we just emailed to you? If you
-            didn't receive the email, we will gladly send you another.
+            Спасибо за регистрацию! Чтобы начать работу, подтвердите адрес
+            электронной почты по ссылке из письма. Если письмо не пришло,
+            мы отправим его повторно.
         </div>
 
         <div
             class="mb-4 border-l-2 border-ink pl-2 font-mono text-xs text-ink"
             v-if="verificationLinkSent"
         >
-            A new verification link has been sent to the email address you
-            provided during registration.
+            Новое письмо со ссылкой для подтверждения отправлено на адрес,
+            указанный при регистрации.
         </div>
 
         <form @submit.prevent="submit">
@@ -45,7 +45,7 @@ const verificationLinkSent = computed(
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >
-                    Resend Verification Email
+                    Отправить письмо повторно
                 </PrimaryButton>
 
                 <Link
@@ -53,7 +53,7 @@ const verificationLinkSent = computed(
                     method="post"
                     as="button"
                     class="text-sm text-ink-muted underline underline-offset-2 hover:text-ink focus:outline-none"
-                    >Log Out</Link
+                    >Выйти</Link
                 >
             </div>
         </form>

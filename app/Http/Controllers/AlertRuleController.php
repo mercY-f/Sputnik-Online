@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\AlertRule;
-use App\Models\Satellite;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -12,12 +11,9 @@ class AlertRuleController extends Controller
     public function index(Request $request)
     {
         $rules = $request->user()->alertRules()->with('satellite:id,name,catalog_number')->get();
-        // Get all satellites for the creation dropdown
-        $satellites = Satellite::select('id', 'name', 'catalog_number')->orderBy('name')->get();
 
         return Inertia::render('AlertRules/Index', [
             'rules' => $rules,
-            'satellites' => $satellites,
         ]);
     }
 

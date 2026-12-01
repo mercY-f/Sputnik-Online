@@ -10,7 +10,7 @@ defineProps({
 });
 
 const destroy = (id) => {
-    if (confirm('Are you sure you want to delete this satellite?')) {
+    if (confirm('Вы уверены, что хотите удалить этот спутник?')) {
         router.delete(route('admin.satellites.destroy', id), {
             preserveScroll: true,
         });
@@ -19,11 +19,11 @@ const destroy = (id) => {
 </script>
 
 <template>
-    <Head title="Manage Satellites" />
+    <Head title="Управление спутниками" />
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-ink leading-tight">Manage Satellites</h2>
+            <h2 class="font-semibold text-xl text-ink leading-tight">Управление спутниками</h2>
         </template>
 
         <div class="py-12">
@@ -41,9 +41,9 @@ const destroy = (id) => {
                             <thead class="ltr:text-left rtl:text-right">
                                 <tr>
                                     <th class="whitespace-nowrap px-4 py-2 font-medium text-ink text-left">NORAD ID</th>
-                                    <th class="whitespace-nowrap px-4 py-2 font-medium text-ink text-left">Name</th>
-                                    <th class="whitespace-nowrap px-4 py-2 font-medium text-ink text-left">Category</th>
-                                    <th class="whitespace-nowrap px-4 py-2 font-medium text-ink text-right">Actions</th>
+                                    <th class="whitespace-nowrap px-4 py-2 font-medium text-ink text-left">Название</th>
+                                    <th class="whitespace-nowrap px-4 py-2 font-medium text-ink text-left">Категория</th>
+                                    <th class="whitespace-nowrap px-4 py-2 font-medium text-ink text-right">Действия</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-ink">
@@ -52,7 +52,7 @@ const destroy = (id) => {
                                     <td class="whitespace-nowrap px-4 py-2 text-ink">{{ satellite.name }}</td>
                                     <td class="whitespace-nowrap px-4 py-2 text-ink">
                                         <span class="border border-ink bg-surface px-2 py-0.5 font-mono text-xs uppercase text-ink-muted">
-                                            {{ satellite.category || 'Unknown' }}
+                                            {{ satellite.category || 'Неизвестно' }}
                                         </span>
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-2 text-right">
@@ -60,13 +60,13 @@ const destroy = (id) => {
                                             v-if="$page.props.auth.user.privileges?.includes('edit')"
                                             :href="route('admin.satellites.edit', satellite.id)" 
                                             class="inline-block border border-ink bg-ink px-4 py-2 text-xs font-medium text-paper hover:bg-paper hover:text-ink mr-2">
-                                            Edit
+                                            Изменить
                                         </Link>
                                         <button 
                                             v-if="$page.props.auth.user.privileges?.includes('delete')"
                                             @click="destroy(satellite.id)" 
                                             class="inline-block border border-ink bg-paper px-4 py-2 text-xs font-medium text-ink hover:bg-ink hover:text-paper">
-                                            Delete
+                                            Удалить
                                         </button>
                                     </td>
                                 </tr>
@@ -78,7 +78,7 @@ const destroy = (id) => {
                             <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
                                 <div>
                                     <p class="text-sm text-ink">
-                                        Showing <span class="font-medium">{{ satellites.from || 0 }}</span> to <span class="font-medium">{{ satellites.to || 0 }}</span> of <span class="font-medium">{{ satellites.total }}</span> results
+                                        Показано с <span class="font-medium">{{ satellites.from || 0 }}</span> по <span class="font-medium">{{ satellites.to || 0 }}</span> из <span class="font-medium">{{ satellites.total }}</span> записей
                                     </p>
                                 </div>
                                 <div>
